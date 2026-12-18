@@ -1,0 +1,23 @@
+# Keeps the Snapgap game server (Render free plan) awake so players never wait ~1 minute for it to start.
+# Render puts a free service to sleep after 15 minutes without traffic. A ping every 10 minutes keeps it up.
+# Cost: $0. This repo is public, so GitHub Actions minutes are free. One always-on free service uses
+# about 744 of the 750 free Render hours a month, so keep no other free Render service in the workspace.
+# GitHub pauses scheduled workflows in a repo with no commits for 60 days: re-enable it under Actions if so.
+name: Keep game server awake
+on:
+  schedule:
+    - cron: '*/10 * * * *'
+  workflow_dispatch:
+permissions: {}
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Ping /health
+        run: |
+          for i in 1 2 3; do
+            if curl -fsS --max-time 90 https://snapgap-server.onrender.com/health; then echo; exit 0; fi
+            sleep 10
+          done
+          echo "::warning::Game server did not answer /health"
