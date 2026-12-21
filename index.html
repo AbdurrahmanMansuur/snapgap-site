@@ -1,11 +1,209 @@
-<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Snapgap: 1v1 sling-puck duels</title><link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;600;700&display=swap" rel="stylesheet"><style>*{box-sizing:border-box}body{margin:0;background:#06080E;color:#E8EEF7;font:17px/1.6 'Chakra Petch',system-ui,sans-serif}
-main{max-width:720px;margin:0 auto;padding:40px 20px 64px}a{color:#3FE0FF}h1{font-size:40px;line-height:1.05;margin:0 0 8px}
-h2{font-size:22px;margin:32px 0 8px;color:#B8FF3C}.muted{color:#8A97AB;font-size:15px}nav{display:flex;gap:18px;flex-wrap:wrap;margin-bottom:32px;font-size:15px}
-.logo{width:72px;height:72px;border-radius:16px;display:block;margin-bottom:20px}footer{margin-top:48px;color:#8A97AB;font-size:14px}</style></head><body><main>
-<nav><a href="./">Snapgap</a><a href="privacy.html">Privacy policy</a><a href="terms.html">Terms</a><a href="delete.html">Delete data</a></nav><img class="logo" src="icon.png" alt="Snapgap app icon">
-<h1>Snapgap</h1><p class="muted">by Zoka Games</p>
-<p>Pull, aim, snap. Snapgap is a fast 1v1 sling-puck duel: pull a disc back against your band, shoot it through the gap, and clear your side before your rival clears theirs. Matches last about 90 seconds.</p>
-<h2>Support</h2><p>Questions, bugs or ideas? Email <a href="mailto:hello@playzoka.net">hello@playzoka.net</a>. Tell us your phone model and what happened, and we will get back to you.</p>
-<h2>Fair play</h2><p>The shop sells looks only. Every player has the same power, aim and speed. Friend matches, cups and leagues are always real players. Arena and quick-duel rivals are AI players with their own styles until more players are online; practice bots are labelled.</p>
-<footer>© 2026 Zoka Games. Contact: <a href="mailto:hello@playzoka.net">hello@playzoka.net</a></footer></main></body></html>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Snapgap: 1v1 sling-puck duels</title>
+<meta name="claude:search" content="Marketing website for Snapgap, a mobile 1v1 sling-puck duel game. Visitors can play a short match against a bot on a neon table, browse the five arenas, spin a ring of disc skins and open a prize box. Dark arena look with cyan, red and lime neon.">
+<meta name="description" content="Pull. Aim. Snap. Snapgap is a 90-second 1v1 sling-puck duel for your phone. Shoot your discs through the gap and clear your side first.">
+<meta name="theme-color" content="#06080E">
+<meta property="og:title" content="Snapgap: 1v1 sling-puck duels">
+<meta property="og:description" content="Pull. Aim. Snap. 90-second sling battles. Play a round right in your browser.">
+<meta property="og:image" content="https://abdurrahmanmansuur.github.io/snapgap-site/assets/og.jpg">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="icon.png">
+<link rel="apple-touch-icon" href="icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:ital,wght@0,500;0,600;0,700;1,700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/site.css">
+</head>
+<body>
+
+<!-- Intro: a disc rips the screen open through the gap -->
+<div id="intro" aria-hidden="true">
+  <div class="half top"></div><div class="half bot"></div>
+  <div class="intro-word">SNAP<span>GAP</span></div>
+  <div class="intro-disc"></div>
+</div>
+
+<canvas id="fx" aria-hidden="true"></canvas>
+<div class="grain" aria-hidden="true"></div>
+
+<header class="bar">
+  <a class="brand" href="#top"><img src="assets/icon-512.webp" alt="" width="34" height="34"><b>SNAPGAP</b></a>
+  <nav>
+    <a href="#play">Play</a><a href="#arenas">Arenas</a><a href="#locker">Locker</a><a href="#modes">Modes</a><a href="#support">Support</a>
+  </nav>
+  <a class="btn lime sm magnet" href="#get">GET IT</a>
+</header>
+
+<main id="top">
+
+<!-- ============ HERO + PLAYABLE ============ -->
+<section class="hero" id="play">
+  <div class="hero-bg" aria-hidden="true"><div class="floor"></div><div class="beam b1"></div><div class="beam b2"></div></div>
+  <div class="hero-copy">
+    <p class="kicker"><i class="dot"></i> 1v1 SLING-PUCK DUELS · BY ZOKA GAMES</p>
+    <h1 class="word glitch" data-text="SNAPGAP">SNAPGAP</h1>
+    <p class="tag">Pull. Aim. <em>Snap.</em><br>90 seconds. One gap. No mercy.</p>
+    <p class="lede">Ten discs, one wall, one tiny gap. You and your rival shoot at the same time. First to empty their side wins.</p>
+    <div class="ctas">
+      <a class="btn lime magnet" href="#get">GET THE GAME</a>
+      <a class="btn ghost magnet" href="#board" id="tryBtn">PLAY A ROUND HERE ↓</a>
+    </div>
+    <ul class="mini-stats"><li><b>90s</b>matches</li><li><b>10</b>discs</li><li><b>1</b>gap</li><li><b>17</b>languages</li></ul>
+  </div>
+
+  <div class="play-wrap" id="board">
+    <div class="hud">
+      <div class="side them"><span>THEIR SIDE</span><b id="hThem">5</b></div>
+      <div class="clock"><b id="hClock">1:30</b><span id="hPing">BOT · EASY</span></div>
+      <div class="side you"><span>YOUR SIDE</span><b id="hYou">5</b></div>
+    </div>
+    <div class="board-frame">
+      <canvas id="game" width="420" height="690" aria-label="Playable Snapgap table. Drag one of your discs back against your band and let go to shoot it through the gap."></canvas>
+      <div class="overlay show" id="ov">
+        <p class="ov-k" id="ovK">TRY IT · NO DOWNLOAD</p>
+        <h3 id="ovT">Clear your side</h3>
+        <p id="ovP">Drag one of your discs back past the band and let go. Get all five through the gap before the bot does.</p>
+        <button class="btn lime" id="ovB">START MATCH</button>
+        <a class="btn ghost sm" id="ovG" href="#get" hidden>GET THE FULL GAME</a>
+        <div class="lvl" role="group" aria-label="Bot level"><button data-l="0" aria-pressed="true">EASY</button><button data-l="1" aria-pressed="false">NORMAL</button><button data-l="2" aria-pressed="false">HARD</button></div>
+      </div>
+    </div>
+    <div class="arena-pick tables" role="group" aria-label="Pick a table">
+      <button data-a="backyard" aria-pressed="true">Backyard</button><button data-a="rooftop" aria-pressed="false">Rooftop</button><button data-a="night-market" aria-pressed="false">Night Market</button><button data-a="stadium" aria-pressed="false">Stadium</button><button data-a="champions-hall" aria-pressed="false">Champions</button>
+      <button class="mute" id="mute" aria-pressed="false">Sound on</button>
+    </div>
+  </div>
+</section>
+
+<!-- ============ MARQUEE ============ -->
+<div class="marquee m1" aria-hidden="true"><div><span>PULL</span><i></i><span>AIM</span><i></i><span>SNAP</span><i></i><span>CLEAR YOUR SIDE</span><i></i><span>PULL</span><i></i><span>AIM</span><i></i><span>SNAP</span><i></i><span>CLEAR YOUR SIDE</span><i></i></div></div>
+<div class="marquee m2" aria-hidden="true"><div><span>90 SECONDS</span><i></i><span>NO TURNS</span><i></i><span>NO WAITING</span><i></i><span>JUST HANDS</span><i></i><span>90 SECONDS</span><i></i><span>NO TURNS</span><i></i><span>NO WAITING</span><i></i><span>JUST HANDS</span><i></i></div></div>
+
+<!-- ============ HOW IT WORKS (pinned phone) ============ -->
+<section class="how" id="how">
+  <div class="how-pin">
+    <div class="phone tilt" id="howPhone">
+      <img class="on" src="assets/shots/gameplay.webp" alt="Pulling a disc back against the band in the Stadium arena" width="600" height="1300">
+      <img src="assets/shots/aim.webp" alt="Aiming a shot at the gap in the Night Market" width="600" height="1300" loading="lazy">
+      <img src="assets/shots/gap.webp" alt="A disc flying through the gap in Champions Hall" width="600" height="1300" loading="lazy">
+      <img src="assets/shots/victory.webp" alt="Victory screen with a prize box and a new look" width="600" height="1300" loading="lazy">
+    </div>
+  </div>
+  <div class="how-steps">
+    <article class="step" data-i="0"><span class="num">01</span><h2>PULL</h2><p>Grab a disc on your side and drag it back against your elastic band. The further you pull, the harder it flies.</p></article>
+    <article class="step" data-i="1"><span class="num">02</span><h2>AIM</h2><p>Slide along the band to line up the gap. It is barely wider than a disc. Every millimetre counts.</p></article>
+    <article class="step" data-i="2"><span class="num">03</span><h2>SNAP</h2><p>Let go. Both players shoot at the same time, discs smash, ricochet and come back through. Pure chaos.</p></article>
+    <article class="step" data-i="3"><span class="num">04</span><h2>CLEAR</h2><p>Empty your side first and take the win, the trophies and the box. Then hit rematch.</p></article>
+  </div>
+</section>
+
+<!-- ============ ARENAS (horizontal) ============ -->
+<section class="arenas" id="arenas">
+  <div class="arenas-sticky">
+    <div class="sec-head"><p class="kicker"><i class="dot"></i> FIVE ARENAS</p><h2 class="big">CLIMB THE <span class="cy">TROPHY</span> ROAD</h2></div>
+    <div class="track" id="track">
+      <figure class="arena"><img src="assets/arenas/backyard.webp" alt="Backyard table" loading="lazy" width="720" height="1200"><figcaption><small>ARENA 1</small><b>Backyard</b><span>0+ <img src="assets/art/trophy.webp" alt="trophies" width="18" height="18"></span><em>Stake 50 · Win 100</em><button class="btn ghost sm" data-play="backyard">PLAY ON THIS TABLE</button></figcaption></figure>
+      <figure class="arena"><img src="assets/arenas/rooftop.webp" alt="Rooftop table" loading="lazy" width="720" height="1200"><figcaption><small>ARENA 2</small><b>Rooftop</b><span>300+ <img src="assets/art/trophy.webp" alt="trophies" width="18" height="18"></span><em>Stake 200 · Win 400</em><button class="btn ghost sm" data-play="rooftop">PLAY ON THIS TABLE</button></figcaption></figure>
+      <figure class="arena"><img src="assets/arenas/night-market.webp" alt="Night Market table" loading="lazy" width="720" height="1200"><figcaption><small>ARENA 3</small><b>Night Market</b><span>800+ <img src="assets/art/trophy.webp" alt="trophies" width="18" height="18"></span><em>Stake 1,000 · Win 2,000</em><button class="btn ghost sm" data-play="night-market">PLAY ON THIS TABLE</button></figcaption></figure>
+      <figure class="arena"><img src="assets/arenas/stadium.webp" alt="Stadium table" loading="lazy" width="720" height="1200"><figcaption><small>ARENA 4</small><b>Stadium</b><span>1,600+ <img src="assets/art/trophy.webp" alt="trophies" width="18" height="18"></span><em>Stake 5,000 · Win 10,000</em><button class="btn ghost sm" data-play="stadium">PLAY ON THIS TABLE</button></figcaption></figure>
+      <figure class="arena gold"><img src="assets/arenas/champions-hall.webp" alt="Champions Hall table" loading="lazy" width="720" height="1200"><figcaption><small>ARENA 5</small><b>Champions Hall</b><span>3,000+ <img src="assets/art/trophy.webp" alt="trophies" width="18" height="18"></span><em>Stake 25,000 · Win 50,000</em><button class="btn ghost sm" data-play="champions-hall">PLAY ON THIS TABLE</button></figcaption></figure>
+    </div>
+    <div class="progress"><i id="trackBar"></i></div>
+  </div>
+</section>
+
+<!-- ============ LOCKER: disc ring ============ -->
+<section class="locker" id="locker">
+  <div class="sec-head center"><p class="kicker"><i class="dot"></i> THE LOCKER</p><h2 class="big">LOOK <span class="li">LETHAL</span>.<br>PLAY FAIR.</h2>
+  <p class="sub">Discs, bands, trails, frames. Every look changes how you flex, never how you play. <b>Power: same for all.</b></p></div>
+  <div class="ring-stage" id="ringStage">
+    <div class="ring" id="ring"></div>
+    <div class="ring-core"><img id="ringPick" src="assets/discs/inferno.webp" alt="" width="360" height="360"><b id="ringName">INFERNO</b><small>drag to spin</small><button class="btn lime sm" id="pickB">PLAY WITH THIS DISC</button></div>
+  </div>
+  <div class="extras">
+    <figure><img src="assets/art/trail-fire.webp" alt="Inferno trail" loading="lazy"><figcaption>Trails</figcaption></figure>
+    <figure class="wide"><img src="assets/art/band-ice.webp" alt="Frostbite band" loading="lazy"><img src="assets/art/band-acid.webp" alt="Venom band" loading="lazy"><figcaption>Bands</figcaption></figure>
+    <figure><img src="assets/art/frame-neb.webp" alt="Nebula frame" loading="lazy"><figcaption>Frames</figcaption></figure>
+    <figure><img src="assets/art/trail-ice.webp" alt="Frostbite trail" loading="lazy"><figcaption>Trails</figcaption></figure>
+  </div>
+</section>
+
+<!-- ============ BOX ============ -->
+<section class="boxes" id="boxes">
+  <div class="box-copy">
+    <p class="kicker"><i class="dot"></i> PRIZE BOXES</p>
+    <h2 class="big">WIN IT.<br><span class="go">CRACK IT.</span></h2>
+    <p>Every ranked win drops a box. Silver, Gold, Epic and higher. Boxes are earned in matches, never sold, and the odds are always shown.</p>
+    <p class="hint">Go on, tap the box.</p>
+  </div>
+  <div class="box-stage">
+    <button class="box" id="box" aria-label="Open the prize box"><img id="boxImg" src="assets/art/box-epic.webp" alt="" width="384" height="384"></button>
+    <div class="reveal" id="reveal" aria-live="polite"><img id="revImg" alt="" width="360" height="360"><small id="revR">EPIC</small><b id="revN">NEBULA</b><span class="row"><button class="btn lime sm" id="gotPlay">PLAY WITH IT</button><button class="btn ghost sm" id="again">OPEN ANOTHER</button></span></div>
+    <div class="box-row"><button data-b="silver" aria-label="Silver box"><img src="assets/art/box-silver.webp" alt=""></button><button data-b="gold" aria-label="Gold box"><img src="assets/art/box-gold.webp" alt=""></button><button data-b="epic" class="on" aria-label="Epic box"><img src="assets/art/box-epic.webp" alt=""></button></div>
+  </div>
+</section>
+
+<!-- ============ MODES ============ -->
+<section class="modes" id="modes">
+  <div class="sec-head"><p class="kicker"><i class="dot"></i> WAYS TO PLAY</p><h2 class="big">NEVER THE <span class="rd">SAME</span> MATCH TWICE</h2></div>
+  <div class="cards">
+    <article class="card c-career tilt"><img src="assets/shots/career.webp" alt="Career mode map" loading="lazy"><div><small>STORY</small><h3>The Circuit</h3><p>Career mode. Five venues, thirty stages, a boss at the end of every chapter and looks you can only earn there.</p></div></article>
+    <article class="card c-ranked tilt"><img src="assets/shots/rival.webp" alt="Rival found with a 50,000 stake" loading="lazy"><div><small>RANKED</small><h3>Arena duels</h3><p>Put coins on the line. Win double. Climb from the Backyard to Champions Hall.</p></div></article>
+    <article class="card c-friends tilt"><img src="assets/shots/stats.webp" alt="Match flow chart after a duel" loading="lazy"><div><small>SOCIAL</small><h3>Friend duels &amp; cups</h3><p>Send a code, settle it. Run your own cups and leagues with your crew.</p></div></article>
+    <article class="card c-lucky tilt"><img src="assets/shots/lucky.webp" alt="Lucky Snap board" loading="lazy"><div><small>DAILY</small><h3>Lucky Snap</h3><p>One flick a day at a board full of prizes. Plus daily goals and a streak that pays.</p></div></article>
+  </div>
+</section>
+
+<!-- ============ STATS STRIP ============ -->
+<section class="strip" aria-label="Snapgap in numbers">
+  <div><b data-n="90">0</b><span>second matches</span></div>
+  <div><b data-n="5">0</b><span>arenas to conquer</span></div>
+  <div><b data-n="30">0</b><span>career stages</span></div>
+  <div><b data-n="17">0</b><span>languages</span></div>
+</section>
+
+<!-- ============ GET ============ -->
+<section class="get" id="get">
+  <img class="flight" src="assets/art/flight.webp" alt="" loading="lazy" aria-hidden="true">
+  <h2 class="huge glitch" data-text="YOUR MOVE.">YOUR MOVE.</h2>
+  <p>Snapgap is in final testing right now. It lands on Google Play and the App Store very soon.</p>
+  <div class="stores">
+    <a class="store magnet" href="https://play.google.com/store/apps/details?id=net.playzoka.snapgap" rel="noopener">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.6 1.8 13.8 12 3.6 22.2c-.4-.2-.6-.6-.6-1.1V2.9c0-.5.2-.9.6-1.1Zm11.4 11.4 2.5 2.5-11 6.3 8.5-8.8Zm3.8-4.3 3 1.7c.8.5.8 1.4 0 1.9l-3 1.7-2.8-2.7 2.8-2.6ZM6.5 2 17.5 8.3 15 10.8 6.5 2Z"/></svg>
+      <span><small>BETA TESTERS · ANDROID</small><b>Google Play</b></span></a>
+    <span class="store soon">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16.4 12.6c0-2.5 2-3.6 2.1-3.7-1.2-1.7-3-1.9-3.6-2-1.5-.2-3 .9-3.8.9-.8 0-2-.9-3.3-.9-1.7 0-3.3 1-4.2 2.5-1.8 3.1-.5 7.7 1.3 10.2.9 1.2 1.9 2.6 3.2 2.6 1.3-.1 1.8-.8 3.3-.8s2 .8 3.3.8c1.4 0 2.3-1.3 3.1-2.5 1-1.4 1.4-2.8 1.4-2.9 0 0-2.8-1.1-2.8-4.2ZM14 5.2c.7-.8 1.2-2 1-3.2-1 .1-2.2.7-3 1.5-.6.7-1.2 1.9-1 3.1 1.1.1 2.3-.6 3-1.4Z"/></svg>
+      <span><small>IPHONE</small><b>Coming soon</b></span></span>
+  </div>
+  <p class="fine">Want in on the test? Email <a href="mailto:hello@playzoka.net?subject=Snapgap%20beta">hello@playzoka.net</a> with the email you use on Google Play.</p>
+</section>
+
+<!-- ============ SUPPORT / FAIR PLAY ============ -->
+<section class="support" id="support">
+  <div>
+    <h2>Support</h2>
+    <p>Questions, bugs or ideas? Email <a href="mailto:hello@playzoka.net">hello@playzoka.net</a>. Tell us your phone model and what happened, and we will get back to you.</p>
+  </div>
+  <div>
+    <h2>Fair play</h2>
+    <p>The shop sells looks only. Every player has the same power, aim and speed. Friend matches, cups and leagues are always real players. Arena and quick-duel rivals are AI players with their own styles until more players are online; practice bots are labelled.</p>
+  </div>
+</section>
+
+</main>
+
+<footer class="foot">
+  <div class="foot-word" aria-hidden="true">SNAPGAP</div>
+  <nav><a href="support.html">Support</a><a href="privacy.html">Privacy policy</a><a href="terms.html">Terms</a><a href="delete.html">Delete data</a></nav>
+  <p>© 2026 Zoka Games · <a href="mailto:hello@playzoka.net">hello@playzoka.net</a></p>
+</footer>
+
+<script src="assets/game.js"></script>
+<script src="assets/site.js"></script>
+</body>
+</html>
