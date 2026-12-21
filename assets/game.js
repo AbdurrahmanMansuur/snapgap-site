@@ -244,7 +244,7 @@
     ovB.textContent = res === 'win' && level < 2 ? 'Play the next bot' : 'Rematch';
     if (res === 'win') {
       if (level < 2) { ovB.dataset.next = '1'; } else ovB.dataset.next = '';
-      shake = 14;
+      shake = 14; if (window.SnapFX) window.SnapFX.confetti(cv);
       for (var i = 0; i < 6; i++) spark(60 + Math.random() * 240, 100 + Math.random() * 400, 18, ['#C6FF3D', '#19E3FF', '#FFC53D'][i % 3]);
       } else ovB.dataset.next = '';
   }
