@@ -1,16 +1,18 @@
 /* Snapgap web mini-game: a small, faithful copy of the app's rules (board 360x600, one 42-unit gap,
    true slingshot launch v = (anchor - disc) * K, aim assist, light friction). Plays vs a bot.
-   Before the visitor starts, two bots play a demo match behind the overlay. */
+   Before the visitor starts, two bots play a demo match behind the overlay.
+   The canvas is 420x690: the table art fills it and the 360x600 board sits inside its frame. */
 (function () {
   'use strict';
+  var MX = 30, MY = 45, CW = 420, CH = 690;
   var W = 360, H = 600, R = 15, WALL_Y = 300, WT = 14, GAP_L = 159, GAP_R = 201;
   var BAND = [522, 78], POST_L = 34, POST_R = 326;
   var K = 11.5, VMAX = 1150, VMIN = 60, STEP = 1 / 120, DAMP = 0.8, DECEL = 85, STOP = 6;
   var E_EDGE = 0.7, E_WALL = 0.6, E_DISC = 0.95, GRAB_R = 44, FOLLOW = 1700, MATCH = 90;
   var LEVELS = [
-    { name: 'EASY', delay: 2.5, spread: 40, speed: 700, quick: false },
-    { name: 'NORMAL', delay: 1.6, spread: 26, speed: 860, quick: false },
-    { name: 'HARD', delay: 1.0, spread: 13, speed: 1000, quick: true }
+    { name: 'Easy', delay: 2.5, spread: 40, speed: 700, quick: false },
+    { name: 'Normal', delay: 1.6, spread: 26, speed: 860, quick: false },
+    { name: 'Hard', delay: 1.0, spread: 13, speed: 1000, quick: true }
   ];
   var DEMO = { delay: 1.3, spread: 22, speed: 880, quick: false };
 
@@ -18,14 +20,14 @@
   if (!cv) return;
   var ctx = cv.getContext('2d');
   var ov = document.getElementById('ov'), ovK = document.getElementById('ovK'), ovT = document.getElementById('ovT'),
-      ovP = document.getElementById('ovP'), ovB = document.getElementById('ovB'), pow = document.getElementById('pow');
+      ovP = document.getElementById('ovP'), ovB = document.getElementById('ovB'), ovG = document.getElementById('ovG'), muteB = document.getElementById('mute');
   var hYou = document.getElementById('hYou'), hThem = document.getElementById('hThem'), hClock = document.getElementById('hClock'),
       hPing = document.getElementById('hPing');
   var reduced = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   // ---------- images ----------
   function img(src) { var i = new Image(); i.decoding = 'async'; i.src = src; return i; }
-  var imYou = img('assets/art/disc-stock.webp'), imThem = img('assets/art/disc-rival.webp');
+  var imYou = img('assets/art/disc-stock.webp'), imThem = img('assets/art/disc-rival.webp'), muted = false;
   var arenas = {}, arenaName = 'backyard';
   function arena(n) { if (!arenas[n]) arenas[n] = img('assets/arenas/' + n + '.webp'); return arenas[n]; }
   arena('backyard');
@@ -50,8 +52,8 @@
     mode = 'play';
     bots = [null, newBot(1, LEVELS[level])];
     bots[1].t = 1.6;
-    hPing.textContent = 'BOT · ' + LEVELS[level].name;
-    ov.className = 'overlay';
+    hPing.textContent = 'Bot · ' + LEVELS[level].name;
+    ov.className = 'overlay'; if (ovG) ovG.hidden = true;
     audio();
   }
   function demo() {
@@ -66,20 +68,20 @@
     try { ac = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { ac = null; }
   }
   function snapSound(power) {
-    if (!ac || mode !== 'play') return;
+    if (!ac || muted || mode !== 'play') return;
     var t = ac.currentTime, o = ac.createOscillator(), g = ac.createGain();
     o.type = 'triangle'; o.frequency.setValueAtTime(180 + power * 220, t); o.frequency.exponentialRampToValueAtTime(60, t + 0.12);
     g.gain.setValueAtTime(0.22, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.14);
     o.connect(g); g.connect(ac.destination); o.start(t); o.stop(t + 0.15);
   }
   function tickSound(up) {
-    if (!ac || mode !== 'play') return;
+    if (!ac || muted || mode !== 'play') return;
     var t = ac.currentTime, o = ac.createOscillator(), g = ac.createGain();
     o.type = 'sine'; o.frequency.setValueAtTime(up ? 1250 : 700, t); o.frequency.exponentialRampToValueAtTime(up ? 1900 : 500, t + 0.08);
     g.gain.setValueAtTime(0.12, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.1);
     o.connect(g); g.connect(ac.destination); o.start(t); o.stop(t + 0.11);
   }
-  function buzz(ms) { if (mode === 'play' && navigator.vibrate) try { navigator.vibrate(ms); } catch (e) {} }
+  function buzz(ms) { if (mode === 'play' && !muted && navigator.vibrate) try { navigator.vibrate(ms); } catch (e) {} }
 
   // ---------- launch ----------
   function launch(d, side, ax) {
@@ -163,7 +165,7 @@
     if (held && finger) {
       var by = BAND[0], tx, ty;
       if (finger.y <= by) { held.ax = clampX(finger.x); held.locked = false; tx = held.ax; ty = by; }
-      else { if (!held.locked) { held.locked = true; } tx = clamp(finger.x, R, W - R); ty = Math.min(finger.y, H + 12); }
+      else { if (!held.locked) { held.locked = true; } tx = clamp(finger.x, R, W - R); ty = Math.min(finger.y, H + 14); }
       var ddx = tx - held.x, ddy = ty - held.y, dl = Math.hypot(ddx, ddy), st = FOLLOW * dt;
       if (dl <= st) { held.x = tx; held.y = ty; } else { held.x += ddx / dl * st; held.y += ddy / dl * st; }
     }
@@ -231,25 +233,26 @@
     ended = true;
     if (held) { held.held = -1; held = null; finger = null; }
     bots[1] = null;
+    discs.forEach(function (d) { if (d.held !== -1) d.held = -1; });
     var used = Math.round(MATCH - clock);
-    ov.className = 'overlay show ' + res;
-    ovK.textContent = res === 'win' ? 'VICTORY · ' + used + 's' : res === 'lose' ? 'DEFEAT' : 'DRAW';
+    ov.className = 'overlay show ' + res; if (ovG) ovG.hidden = false;
+    ovK.textContent = res === 'win' ? 'Victory in ' + used + ' seconds' : res === 'lose' ? 'Defeat' : 'Draw';
     ovT.textContent = res === 'win' ? 'Too clean.' : res === 'lose' ? 'Run it back?' : 'Dead even.';
     ovP.textContent = res === 'win'
-      ? (level < 2 ? 'You cleared your side in ' + used + ' seconds. Try the next bot level, or take it to the app.' : 'You beat the hard bot. The arenas are waiting for you.')
+      ? (level < 2 ? 'You cleared your side first. The next bot shoots faster and straighter.' : 'You beat the hard bot. The arenas are waiting for you.')
       : res === 'lose' ? 'The bot cleared first. Pull further back for more power, and aim for the glow.' : 'Same discs on both sides when the clock ran out.';
-    ovB.textContent = res === 'win' && level < 2 ? 'NEXT LEVEL' : 'REMATCH';
+    ovB.textContent = res === 'win' && level < 2 ? 'Play the next bot' : 'Rematch';
     if (res === 'win') {
       if (level < 2) { ovB.dataset.next = '1'; } else ovB.dataset.next = '';
       shake = 14;
       for (var i = 0; i < 6; i++) spark(60 + Math.random() * 240, 100 + Math.random() * 400, 18, ['#C6FF3D', '#19E3FF', '#FFC53D'][i % 3]);
-      if (window.SnapFX) window.SnapFX.confetti(cv);
-    } else ovB.dataset.next = '';
+      } else ovB.dataset.next = '';
   }
 
   var lastHud = '';
   function hud(cnt) {
     var m = Math.max(0, Math.ceil(mode === 'play' ? clock : MATCH)), s = Math.floor(m / 60) + ':' + ('0' + (m % 60)).slice(-2);
+    if (mode !== 'play') cnt = [5, 5];
     var k = cnt[0] + '|' + cnt[1] + '|' + s;
     if (k === lastHud) return;
     lastHud = k;
@@ -272,8 +275,9 @@
   function size() {
     dpr = Math.min(window.devicePixelRatio || 1, 2);
     var w = cv.clientWidth || 360;
-    cv.width = Math.round(w * dpr); cv.height = Math.round(w * 5 / 3 * dpr);
-    scale = cv.width / W;
+    var cw = Math.round(w * dpr), ch = Math.round(w * CH / CW * dpr);
+    if (cv.width !== cw || cv.height !== ch) { cv.width = cw; cv.height = ch; }
+    scale = cv.width / CW;
   }
   function drawBand(side, d) {
     var by = BAND[side], col = side === 0 ? '#19E3FF' : '#FF4757';
@@ -304,11 +308,13 @@
     var sx = 0, sy = 0;
     if (shake > 0) { sx = (Math.random() - 0.5) * shake; sy = (Math.random() - 0.5) * shake; shake = Math.max(0, shake - dt * 40); }
     ctx.setTransform(scale, 0, 0, scale, sx * scale, sy * scale);
-    // table
+    // table art fills the canvas; the play surface sits inside its frame
     var im = arena(arenaName);
-    if (im.complete && im.naturalWidth) ctx.drawImage(im, 0, 0, W, H);
-    else { ctx.fillStyle = '#0b1220'; ctx.fillRect(0, 0, W, H); }
-    ctx.fillStyle = 'rgba(4,6,12,.38)'; ctx.fillRect(0, 0, W, H);
+    if (im.complete && im.naturalWidth) ctx.drawImage(im, 0, 0, CW, CH);
+    else { ctx.fillStyle = '#0b1220'; ctx.fillRect(0, 0, CW, CH); }
+    ctx.translate(MX, MY);
+    ctx.fillStyle = 'rgba(5,8,14,.74)'; ctx.fillRect(0, 0, W, H);
+    ctx.strokeStyle = 'rgba(255,255,255,.22)'; ctx.lineWidth = 1.5; ctx.strokeRect(0, 0, W, H);
     // half tints
     var gt = ctx.createLinearGradient(0, 0, 0, H);
     gt.addColorStop(0, 'rgba(255,71,87,.10)'); gt.addColorStop(0.5, 'rgba(0,0,0,0)'); gt.addColorStop(1, 'rgba(25,227,255,.10)');
@@ -332,7 +338,6 @@
     // bands
     drawBand(1, heldBy(1)); drawBand(0, heldBy(0));
     // aim line for the player's pull
-    pow.style.opacity = 0;
     if (held && held.y > BAND[0] + 2) {
       var vx = (held.ax - held.x) * K, vy = (BAND[0] - held.y) * K, s = Math.hypot(vx, vy), p = Math.min(1, s / VMAX);
       if (vy < 0 && s > VMIN) {
@@ -341,11 +346,9 @@
           ctx.save(); ctx.setLineDash([2, 9]); ctx.lineCap = 'round'; ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(242,245,250,.75)';
           ctx.beginPath(); ctx.moveTo(held.x + ux * 22, held.y + uy * 22); ctx.lineTo(held.x + ux * L, held.y + uy * L); ctx.stroke(); ctx.restore();
         }
-        var rect = cv.getBoundingClientRect(), fr = cv.parentNode.getBoundingClientRect();
-        pow.textContent = 'POWER ' + Math.round(p * 100) + '%';
-        pow.style.left = (rect.left - fr.left + held.x / W * rect.width) + 'px';
-        pow.style.top = (rect.top - fr.top + (held.y - 22) / H * rect.height) + 'px';
-        pow.style.opacity = 1;
+        ctx.save(); ctx.font = '700 13px "Chakra Petch", sans-serif'; ctx.textAlign = 'center';
+        ctx.fillStyle = p > 0.8 ? '#FFC53D' : '#C6FF3D'; ctx.shadowColor = '#000'; ctx.shadowBlur = 6;
+        ctx.fillText(Math.round(p * 100) + '%', held.x, Math.max(BAND[0] + 16, held.y - 26)); ctx.restore();
       }
     }
     // trails + discs
@@ -398,11 +401,11 @@
   // ---------- input ----------
   function toBoard(e) {
     var r = cv.getBoundingClientRect();
-    return { x: (e.clientX - r.left) / r.width * W, y: (e.clientY - r.top) / r.height * H };
+    return { x: (e.clientX - r.left) / r.width * CW - MX, y: (e.clientY - r.top) / r.height * CH - MY };
   }
-  cv.addEventListener('pointerdown', function (e) {
-    if (mode !== 'play' || ended) return;
-    var p = toBoard(e), best = null, bd = GRAB_R;
+  function grab(p) {
+    if (mode !== 'play' || ended || held) return false;
+    var best = null, bd = GRAB_R;
     for (var i = 0; i < discs.length; i++) {
       var d = discs[i];
       if (d.held !== -1 || d.y <= WALL_Y + WT / 2) continue;
@@ -410,35 +413,50 @@
       var dd = Math.hypot(d.x - p.x, d.y - p.y);
       if (dd < bd) { bd = dd; best = d; }
     }
-    if (!best) return;
-    e.preventDefault();
-    try { cv.setPointerCapture(e.pointerId); } catch (er) {}
+    if (!best) return false;
     held = best; held.held = 0; held.vx = held.vy = 0; held.ax = clampX(best.x); held.locked = false; held.trail = [];
     finger = p; cv.classList.add('grab'); buzz(5);
-  });
-  cv.addEventListener('pointermove', function (e) { if (held) { finger = toBoard(e); e.preventDefault(); } });
+    return true;
+  }
   function up() {
     if (!held) return;
     launch(held, 0, held.ax);
-    held = null; finger = null; cv.classList.remove('grab');
+    held = null; finger = null; touchId = null; cv.classList.remove('grab');
   }
-  cv.addEventListener('pointerup', up);
-  cv.addEventListener('pointercancel', up);
-  cv.addEventListener('lostpointercapture', up);
+  // Mouse and pen: pointer events with capture, so a pull can leave the canvas.
+  cv.addEventListener('pointerdown', function (e) {
+    if (e.pointerType === 'touch') return;
+    if (grab(toBoard(e))) { e.preventDefault(); try { cv.setPointerCapture(e.pointerId); } catch (er) {} }
+  });
+  cv.addEventListener('pointermove', function (e) { if (held && e.pointerType !== 'touch') finger = toBoard(e); });
+  cv.addEventListener('pointerup', function (e) { if (e.pointerType !== 'touch') up(); });
+  cv.addEventListener('pointercancel', function (e) { if (e.pointerType !== 'touch') up(); });
+  // Touch: the page still scrolls when a finger lands on empty table; only a grabbed disc blocks scrolling.
+  var touchId = null;
+  function findTouch(list) { for (var i = 0; i < list.length; i++) if (list[i].identifier === touchId) return list[i]; return null; }
+  cv.addEventListener('touchstart', function (e) {
+    if (held) { e.preventDefault(); return; }
+    var t = e.changedTouches[0];
+    if (grab(toBoard(t))) { touchId = t.identifier; e.preventDefault(); }
+  }, { passive: false });
+  cv.addEventListener('touchmove', function (e) {
+    if (!held || touchId === null) return;
+    var t = findTouch(e.touches);
+    if (t) { finger = toBoard(t); e.preventDefault(); }
+  }, { passive: false });
+  function touchEnd(e) { if (touchId !== null && findTouch(e.changedTouches)) up(); }
+  cv.addEventListener('touchend', touchEnd);
+  cv.addEventListener('touchcancel', touchEnd);
 
   ovB.addEventListener('click', function () {
     if (ovB.dataset.next === '1') { level = Math.min(2, level + 1); syncLvl(); }
     start();
   });
   var lvlBtns = document.querySelectorAll('.lvl button');
-  function syncLvl() { lvlBtns.forEach(function (b) { b.classList.toggle('on', +b.dataset.l === level); }); }
+  function syncLvl() { lvlBtns.forEach(function (b) { b.setAttribute('aria-pressed', +b.dataset.l === level); }); }
   lvlBtns.forEach(function (b) { b.addEventListener('click', function () { level = +b.dataset.l; syncLvl(); }); });
-  document.querySelectorAll('.arena-pick button').forEach(function (b) {
-    arena(b.dataset.a);
-    b.addEventListener('click', function () {
-      arenaName = b.dataset.a;
-      document.querySelectorAll('.arena-pick button').forEach(function (x) { x.classList.toggle('on', x === b); });
-    });
+  if (muteB) muteB.addEventListener('click', function () {
+    muted = !muted; muteB.setAttribute('aria-pressed', muted); muteB.textContent = muted ? 'Sound off' : 'Sound on';
   });
 
   // pause drawing when the board is off screen
@@ -446,7 +464,12 @@
     new IntersectionObserver(function (en) { visible = en[0].isIntersecting; }).observe(cv);
   }
   window.addEventListener('resize', size);
+  if ('ResizeObserver' in window) new ResizeObserver(size).observe(cv);
   size(); demo();
   requestAnimationFrame(frame);
-  window.SnapGame = { start: start };
+  window.SnapGame = {
+    start: start,
+    setArena: function (n) { arenaName = n; arena(n); },
+    setSkin: function (src) { imYou = img(src); }
+  };
 })();
